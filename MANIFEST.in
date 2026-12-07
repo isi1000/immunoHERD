@@ -1,0 +1,4 @@
+# Ship the model weights in the sdist as well, not only in the wheel.
+recursive-include src/herd/models *.keras
+include README.md
+include LICENSE

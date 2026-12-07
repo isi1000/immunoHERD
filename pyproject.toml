@@ -6,12 +6,12 @@ build-backend = "setuptools.build_meta"
 # Distribution name (pip install immunoHERD). The IMPORT name and the
 # console command are both `herd`.
 name = "immunoHERD"
-# Única fuente de la versión: herd/__init__.py (__version__).
+# Single source of the version: herd/__init__.py (__version__).
 dynamic = ["version"]
 description = "HERD — host-aware prediction of protein immunogenicity"
 readme = "README.md"
-# >=3.11 porque los modelos necesitan keras>=3.13 (ver dependencies),
-# y Keras 3.13 dejó de publicar para Python 3.10 y anteriores.
+# >=3.11 because the models need keras>=3.13 (see dependencies), and Keras
+# 3.13 stopped publishing wheels for Python 3.10 and earlier.
 requires-python = ">=3.11"
 authors = [{ name = "Isidro Sobrino" }]
 license = "MIT"
@@ -55,6 +55,11 @@ dependencies = [
     "pandas",
 ]
 
+# Only for examples/, which is not shipped in the wheel: the metrics there
+# are scikit-learn's. Nothing under src/herd imports it.
+[project.optional-dependencies]
+examples = ["scikit-learn"]
+
 # Console command: `herd predict ...` / `herd hosts`
 [project.scripts]
 herd = "herd.cli:main"
@@ -63,8 +68,8 @@ herd = "herd.cli:main"
 version = { attr = "herd.__version__" }
 
 [tool.setuptools]
-# src-layout: el paquete no es importable desde la raíz del repositorio,
-# así que cualquier prueba usa por fuerza la versión instalada.
+# src-layout: the package is not importable from the repository root, so any
+# test necessarily runs against the installed version.
 package-dir = { "" = "src" }
 packages = ["herd"]
 include-package-data = true
