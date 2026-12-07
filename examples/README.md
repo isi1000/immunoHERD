@@ -6,9 +6,12 @@ Scores a published benchmark and prints the result next to the figures in the
 paper, so you can check that your installation gives the same numbers.
 
 ```bash
-pip install -e .
+pip install -e ".[examples]"
 python examples/reproduce_ibpa.py
 ```
+
+The `examples` extra is scikit-learn, which the metrics here use. The package
+itself does not need it.
 
 Takes a few seconds and needs no GPU: `data/ibpa_embeddings.npz` holds the
 ESM-2 embeddings already computed, which is what the model takes as input.
