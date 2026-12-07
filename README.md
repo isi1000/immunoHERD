@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/immunoHERD.svg)](https://pypi.org/project/immunoHERD/)
 [![Python](https://img.shields.io/pypi/pyversions/immunoHERD.svg)](https://pypi.org/project/immunoHERD/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/isi1000/<REPO-NAME>/blob/main/HERD_colab.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/isi1000/immunoHERD/blob/main/HERD_colab.ipynb)
 
 **H**ost-aware **E**stimation of antigen immunogenicity and **R**anking through
 **D**eep-learning.
@@ -13,7 +13,7 @@ protein sequences and a host; it returns one score per sequence, so a proteome
 can be ranked for that host. Fifteen hosts are supported, six of them validated
 as core.
 
-**[Website](https://isi1000.github.io/HERDweb/) · [Run in the browser](https://isi1000-immunoherd.hf.space) · [Run in Colab](https://colab.research.google.com/github/isi1000/<REPO-NAME>/blob/main/HERD_colab.ipynb) · Paper in preparation**
+**[Website](https://herd.irec.es) · [Run in the browser](https://isi1000-immunoherd.hf.space) · [Run in Colab](https://colab.research.google.com/github/isi1000/immunoHERD/blob/main/HERD_colab.ipynb) · Paper in preparation**
 
 Three ways to run it, in increasing order of size: the **web app** for a handful
 of sequences with no setup, **Colab** for a candidate list on a free GPU, and
@@ -138,43 +138,43 @@ cross-validation:
 
 | Host | Positives | MCC |
 |---|---|---|
-| Homo sapiens | 3562 | 0.725 |
-| Equus caballus | 335 | 0.633 |
-| Sus scrofa | 528 | 0.577 |
-| Gallus gallus | 460 | 0.544 |
-| Bos taurus | 441 | 0.520 |
-| Canis sp. | 338 | 0.488 |
+| Homo sapiens | 3358 | 0.710 |
+| Equus caballus | 331 | 0.649 |
+| Sus scrofa | 490 | 0.547 |
+| Gallus gallus | 450 | 0.523 |
+| Bos taurus | 423 | 0.501 |
+| Canis sp. | 339 | 0.471 |
 
-Across all fifteen hosts it reaches a pooled out-of-fold AUROC of 0.916
-(AUPRC 0.922): 0.902 over the six core hosts, 0.929 over the nine auxiliary
+Across all fifteen hosts it reaches a pooled out-of-fold AUROC of 0.910
+(AUPRC 0.913): 0.897 over the six core hosts, 0.923 over the nine auxiliary
 ones.
 
 **The individual models**, under both schemes:
 
-| Host | Positives | AUROC | AUROC (LOPO) | Genera held out | MCC |
+| Host | Positives | AUROC | AUROC (LOPO) | Groups held out | MCC |
 |---|---|---|---|---|---|
-| Homo sapiens | 3562 | 0.916 | 0.897 | 66 | 0.693 |
-| Equus caballus | 335 | 0.896 | 0.855 | 10 | 0.670 |
-| Sus scrofa | 528 | 0.847 | 0.806 | 15 | 0.547 |
-| Gallus gallus | 460 | 0.830 | 0.744 | 8 | 0.540 |
-| Canis sp. | 338 | 0.794 | 0.740 | 9 | 0.441 |
-| Bos taurus | 441 | 0.776 | 0.784 | 16 | 0.420 |
+| Homo sapiens | 3358 | 0.915 | 0.896 | 66 | 0.686 |
+| Equus caballus | 331 | 0.891 | 0.822 | 10 | 0.661 |
+| Gallus gallus | 450 | 0.840 | 0.765 | 8 | 0.541 |
+| Sus scrofa | 490 | 0.818 | 0.773 | 15 | 0.504 |
+| Bos taurus | 423 | 0.780 | 0.766 | 16 | 0.441 |
+| Canis sp. | 339 | 0.768 | 0.692 | 10 | 0.426 |
 
 Three things are worth reading off those tables.
 
 **Pooling hosts helps.** Training the six core datasets together, alongside nine
-further IEDB-only species, raised AUROC in every core host and MCC in five of
+further IEDB-only species, raised AUROC in every core host and MCC in four of
 the six. The largest gain was for *Bos taurus*, previously the weakest model
-(AUROC 0.776 → 0.826, MCC 0.420 → 0.520); even *Homo sapiens*, with by far the
-largest dataset, improved (0.916 → 0.927, MCC 0.693 → 0.725). *Equus caballus*
-is the exception on MCC, where its own model stays slightly ahead
-(0.670 vs 0.633).
+(AUROC 0.780 → 0.830, MCC 0.441 → 0.501); even *Homo sapiens*, with by far the
+largest dataset, improved (0.915 → 0.922, MCC 0.686 → 0.710). *Gallus gallus*
+and *Equus caballus* are the exceptions on MCC, where their own models stay
+slightly ahead (0.541 vs 0.523 and 0.661 vs 0.649).
 
-**Performance holds on unseen pathogens.** LOPO AUROC stays between 0.74 and
+**Performance holds on unseen pathogens.** LOPO AUROC stays between 0.69 and
 0.90, so most of the signal is not a memorised pathogen signature. The drop is
-small for most hosts and absent for *Bos taurus*. *Gallus gallus* falls the
-furthest (0.830 → 0.744), which is consistent with its having only eight source
-genera to withhold.
+0.014 to 0.076 and is smallest for *Bos taurus*. *Canis* sp. and *Gallus
+gallus* fall the furthest (0.076 and 0.075), which is consistent with their
+having only ten and eight source groups to withhold.
 
 **Dataset size is not everything.** Some of the smallest heads are among the
 strongest, and the relationship between how much data a host has and how well it
@@ -197,7 +197,7 @@ scores is weaker than it looks.
 - **The first 1022 residues.** Longer sequences are truncated to the ESM-2
   limit and only that prefix is seen. The `warnings` column records it.
 - **Nine of the fifteen hosts are auxiliary heads.** They score well in
-  cross-validation (AUROC 0.86–0.96), but they were trained on IEDB records
+  cross-validation (AUROC 0.89–0.95), but they were trained on IEDB records
   alone, without the curated literature set behind the six core hosts, and were
   included to broaden the shared antigen repertoire rather than as validated
   predictors in their own right. Treat their scores as exploratory.
@@ -287,10 +287,13 @@ Beyond the installable package:
   training set from IEDB and UniProt.
 - `development/model-training/` — the notebooks that trained the models whose
   weights ship in the package.
+- `examples/` — scores a published benchmark and compares the result against
+  the figures in the paper. Runs in seconds, no GPU.
 - `tests/` — the test suite.
 
 See [`development/README.md`](development/README.md) for how the dataset was
-built and how to reconstruct it.
+built and how to reconstruct it, and [`examples/README.md`](examples/README.md)
+to check your installation against the paper.
 
 ## Tests
 
