@@ -8,13 +8,14 @@ Four things here must not change:
   - the pooling recipe `reps[k, 1:tr+1].mean(0)`
 
 Expects sequences that are ALREADY CLEAN (see validation.py).
+
+torch and esm are imported inside the functions: scoring from embeddings
+needs neither, and importing them costs seconds and ~1 GB of RAM.
 """
 
 from typing import List, Optional
 
 import numpy as np
-import torch
-from esm import pretrained
 
 from .config import ESM_MODEL, REPR_LAYER, SEQ_LENGTH, EMBED_DIM
 
@@ -25,6 +26,9 @@ def get_esm(device: Optional[str] = None):
     """Loads ESM-2 on first call, reuses it afterwards."""
     global _esm
     if _esm is None:
+        import torch
+        from esm import pretrained
+
         model, alphabet = pretrained.load_model_and_alphabet(ESM_MODEL)
         model.eval()
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -34,7 +38,6 @@ def get_esm(device: Optional[str] = None):
     return _esm
 
 
-@torch.no_grad()
 def embed_sequences(
     seqs: List[str],
     ids: Optional[List[str]] = None,
@@ -55,6 +58,8 @@ def embed_sequences(
     real residues only, and padding never enters it. Nor does it raise peak
     memory: the worst batch is still `batch_seqs` sequences at full length.
     """
+    import torch
+
     model, alphabet, batch_converter, dev = get_esm(device)
     n = len(seqs)
     X = np.zeros((n, EMBED_DIM), dtype="float32")
@@ -68,16 +73,17 @@ def embed_sequences(
     # does so on the first batch rather than halfway through.
     orden = sorted(range(n), key=lambda i: len(seqs[i]), reverse=True)
 
-    for st in range(0, n, batch_seqs):
-        idx = orden[st:st + batch_seqs]
-        chunk = [seqs[i] for i in idx]
-        labels = [ids[i] for i in idx]
-        _, _, toks = batch_converter(list(zip(labels, chunk)))
-        toks = toks.to(dev)
-        reps = model(toks, repr_layers=[REPR_LAYER])["representations"][REPR_LAYER].to("cpu")
-        for k, (i, s) in enumerate(zip(idx, chunk)):
-            tr = min(SEQ_LENGTH, len(s))
-            # Exact recipe: drop BOS, exclude EOS and padding.
-            # Written to the ORIGINAL position i, not the batch position.
-            X[i] = reps[k, 1:tr + 1].mean(0).numpy().astype("float32")
+    with torch.no_grad():
+        for st in range(0, n, batch_seqs):
+            idx = orden[st:st + batch_seqs]
+            chunk = [seqs[i] for i in idx]
+            labels = [ids[i] for i in idx]
+            _, _, toks = batch_converter(list(zip(labels, chunk)))
+            toks = toks.to(dev)
+            reps = model(toks, repr_layers=[REPR_LAYER])["representations"][REPR_LAYER].to("cpu")
+            for k, (i, s) in enumerate(zip(idx, chunk)):
+                tr = min(SEQ_LENGTH, len(s))
+                # Exact recipe: drop BOS, exclude EOS and padding.
+                # Written to the ORIGINAL position i, not the batch position.
+                X[i] = reps[k, 1:tr + 1].mean(0).numpy().astype("float32")
     return X
