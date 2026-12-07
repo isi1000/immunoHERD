@@ -84,17 +84,7 @@ redirected.
 
 ## Output
 
-A `DataFrame` (or CSV) sorted by descending score:
-
-<!-- PENDIENTE (1/3): salida real de una ejecución neutra.
-     El CSV que tengo es el panel de antígenos vacunales, y decidiste que ese
-     panel no entra en el README. Necesito otra salida real: corre
-     `herd predict <cualquier fasta> --host Bos_taurus --out x.csv` y pásame
-     las primeras filas. No la invento. -->
-
-| id | length | host | model | score | prediction | warnings |
-|---|---|---|---|---|---|---|
-| … | … | … | … | … | … | … |
+A `DataFrame` (or CSV) sorted by descending score, one row per sequence:
 
 | Column | Meaning |
 |---|---|
